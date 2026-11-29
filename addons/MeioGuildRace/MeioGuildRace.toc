@@ -1,0 +1,20 @@
+## Interface: 16001
+## Title: MeioGuildRace
+## Notes: Your guild's levelling race: everyone's level, XP per hour, time per level and who is ahead. /race
+## Version: 1.0.0
+## Author: MeioNeiz
+## X-License: MIT
+## X-Website: https://github.com/MeioNeiz/MeioGuildRace
+## Category: Meio
+## IconTexture: Interface\Icons\Ability_Rogue_Sprint
+## AddonCompartmentFunc: MeioGuildRace_OnAddonCompartmentClick
+## OptionalDeps: MeioStats
+## SavedVariables: MeioGuildRaceDB
+
+Core.lua
+Self.lua
+Roster.lua
+Comms.lua
+UI.lua
+Graph.lua
+Settings.lua

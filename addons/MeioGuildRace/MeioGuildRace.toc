@@ -4,6 +4,8 @@
 ## Version: 1.0.0
 ## Author: MeioNeiz
 ## X-License: MIT
+## X-Curse-Project-ID: 1841224
+## X-Wago-ID: QN5JnP6B
 ## X-Website: https://github.com/MeioNeiz/MeioGuildRace
 ## Category: Meio
 ## IconTexture: Interface\Icons\Ability_Rogue_Sprint

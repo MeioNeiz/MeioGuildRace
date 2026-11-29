@@ -2,7 +2,7 @@
 
 Levelling with your guild and falling behind? One window shows everyone's level, how far ahead they are and how fast they're going, even members without the addon.
 
-For WoW Forever.
+For WoW Forever. Does one job: your guild's levelling race in one window.
 
 ![The race board for a guild of 8: you're 4th, 0.3 levels behind Mossrun and 2.6 ahead of Pallowe; each row has level, XP bar, gap to the leader, XP per hour, time to the next ding, last ding and zone; three members without the addon show their level only](docs/race.png)
 
@@ -22,7 +22,7 @@ For WoW Forever.
 
 Casual guild? Turn place numbers off and the board shows only how far apart you are. A player's alts in the guild fold into one row. With [Meio Stats](https://addons.wago.io/addons/meiostats) loaded, XP per hour leaves out time spent away.
 
-Settings: Esc > Options > AddOns > MeioGuildRace, or `/race settings`.
+Settings: Esc > Options > AddOns > MeioGuildRace, or `/race settings`. New extras start off.
 
 - `/race` - open or close the race board
 - `/race history` - the level history graph

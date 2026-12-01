@@ -1,6 +1,6 @@
 {
   "title": "Meio Guild Race",
-  "summary": "Shows your guild's levelling race: everyone's level, how far ahead and XP per hour.",
+  "summary": "Turns your guild's levelling into a race you can watch: runners on a track, overtakes and milestones.",
   "cfCategory": "Guild",
   "cfExtra": [
     "Quests & Leveling"
@@ -11,24 +11,34 @@
   ],
   "gallery": [
     {
-      "file": "race.png",
-      "title": "Race board",
-      "description": "A guild of 8 by level: where you stand, the gap to the leader, XP per hour and time to the next ding"
-    },
-    {
-      "file": "history.png",
-      "title": "History graph",
-      "description": "Everyone's level over the last 7 days, a step for each ding"
+      "file": "track.png",
+      "title": "Race track",
+      "description": "A lane per guildmate, runners at level plus XP, milestone posts, the top 3 on a podium; a runner glows on a ding"
     },
     {
       "file": "tooltip.png",
-      "title": "Hover a name",
-      "description": "XP, rested, XP per hour, played time, deaths and each level's time beside yours"
+      "title": "Hover a runner",
+      "description": "XP, XP per hour, ding in, last ding, played time and each level's time beside yours"
     },
     {
       "file": "near-me.png",
-      "title": "Near me",
-      "description": "Only the members within 1 level of you, the ones you can group with"
+      "title": "Near me (extra)",
+      "description": "You, the 2 ahead and the 2 behind with gap bars, and who passed whom"
+    },
+    {
+      "file": "replay.png",
+      "title": "Race replay (extra)",
+      "description": "Lines climbing to 60 that cross where one overtakes another; dotted is time offline"
+    },
+    {
+      "file": "board.png",
+      "title": "Board",
+      "description": "Everyone as a table: level, XP bar, gap to the leader and zone"
+    },
+    {
+      "file": "history.png",
+      "title": "History",
+      "description": "Everyone's level over the last days, a step for each ding"
     }
   ]
 }

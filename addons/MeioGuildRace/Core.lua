@@ -1,13 +1,15 @@
 -- MeioGuildRace: the guild's levelling race. Roster.lua reads everyone's level from the
 -- guild roster (works for members without the addon); Comms.lua shares XP, XP/h, played
--- time and dings with members who have it; Self.lua is what we share; UI.lua the board,
--- Graph.lua the level history.
+-- time and dings with members who have it; Self.lua is what we share; UI.lua the window
+-- and board, Track.lua the race track, Near.lua near me, Graph.lua history and replay.
 --   db.guilds[guildKey].members[fullName] = { name, class, level, zone, online, seen,
 --     dings = { [level] = time reached }, took = { [level] = played secs spent in it },
 --     status = { at, level, xp, xpMax, rested, xph, played, levelPlayed, deaths, zone } }
 --   status is what the member's own addon last sent; members without it have none.
 --   person: key shared by one player's characters (from their A1 alt list)
 --   db.guilds[guildKey].myChars[fullName] = true: our characters in that guild
+--   db.guilds[guildKey].ahead[fullName] = true/false: ahead of us at the last check
+--   db.guilds[guildKey].passes = { { at, name, theyPassed, away } } newest first
 local addonName, G = ...
 MeioGuildRace = G
 
@@ -81,6 +83,8 @@ G.OPTIONS = {
   share = { label = "share my progress", default = true },
   places = { label = "place numbers on the board", default = true },
   alts = { label = "alts as one row", default = true },
+  nearMe = { label = "Near me tab", default = false },
+  replay = { label = "race replay on the History tab", default = false },
 }
 
 function G.Option(key)
@@ -92,6 +96,7 @@ end
 function G.SetOption(key, on)
   G.db.options[key] = on
   if key == "share" and on and G.Comms then G.Comms.SendStatus(true) end
+  if G.UI and G.UI.OptionChanged then G.UI.OptionChanged(key) end
 end
 
 G.On("ADDON_LOADED", function(name)
@@ -100,6 +105,8 @@ G.On("ADDON_LOADED", function(name)
   G.db = MeioGuildRaceDB
   G.db.guilds = G.db.guilds or {}
   G.db.options = G.db.options or {}
+  -- the track is the default tab: a tab saved before it existed doesn't count
+  if not G.db.trackTab then G.db.tab, G.db.trackTab = nil, true end
 end)
 
 -- Forever's GetNormalizedRealmName can answer "" (not only at login)
@@ -264,13 +271,54 @@ function G.Board()
   return list
 end
 
+-- who passed us and whom we passed: the board's order against the last check. away: the
+-- first roster read of a session, so it happened while we were offline
+local PASSES_KEPT = 20
+local SWAP_BACK = 15 * 60 -- a pass undone this soon was two runners neck and neck
+function G.CheckPasses(away)
+  local g = G.Guild()
+  if not g then return end
+  local board = G.Board()
+  local me = G.Member(G.MyName())
+  local myPlace = me and tIndexOf(board, me)
+  if not myPlace then return end
+  local old = g.ahead
+  g.ahead = {}
+  g.passes = g.passes or {}
+  for i, m in ipairs(board) do
+    if m ~= me then
+      local now = i < myPlace
+      g.ahead[m.name] = now
+      if old and old[m.name] ~= nil and old[m.name] ~= now then
+        local last = g.passes[1]
+        if last and last.name == m.name and last.theyPassed ~= now
+            and G.Now() - last.at < SWAP_BACK then
+          table.remove(g.passes, 1)
+        else
+          table.insert(g.passes, 1, { at = G.Now(), name = m.name, theyPassed = now,
+            away = away or nil })
+          g.passes[PASSES_KEPT + 1] = nil
+        end
+      end
+    end
+  end
+end
+
+G.On("PLAYER_LOGIN", function()
+  C_Timer.NewTicker(30, function()
+    if G.Self then G.Self.Update() end
+    G.CheckPasses()
+  end)
+end)
+
 ---------------------------------------------------------------------------- slash
 local function Cmd(text) return "|cffffd100" .. text .. "|r" end
 local function OnOff(on) return on and "|cff80ff80on|r" or "|cffff8080off|r" end
 local function Now(key) return " (now " .. (G.Option(key) and "on" or "off") .. ")" end
 
 local HELP = {
-  { "/race", "open or close the race board" },
+  { "/race", "open or close the race track" },
+  { "/race board", "everyone as a table: level, XP bar, gap and zone" },
   { "/race history", "the level history graph" },
   { "/race ding on||off", function()
     return "a chat line when someone in the guild levels up" .. Now("dingLine")
@@ -286,11 +334,19 @@ local HELP = {
   { "/race alts on||off", function()
     return "one row per player: their alts in the guild fold into it" .. Now("alts")
   end },
+  { "/race near on||off", function()
+    return "a Near me tab: you, the 2 ahead and 2 behind, and who passed whom"
+      .. Now("nearMe")
+  end },
+  { "/race replay on||off", function()
+    return "History as a race replay: lines to 60 that cross where one overtakes another"
+      .. Now("replay")
+  end },
   { "/race reset", "put the window back in the middle of the screen" },
 }
 
 local function Help()
-  G.Print("your guild's levelling race: who is ahead, by how much, and how fast")
+  G.Print("your guild's levelling as a race you can watch: runners, overtakes, milestones")
   for _, h in ipairs(HELP) do
     local text = h[2]
     if type(text) == "function" then text = text() end
@@ -331,6 +387,15 @@ local commands = {
     OptionCmd("alts", rest:lower(), "alts " .. rest)
     if G.UI then G.UI.Dirty() end
   end,
+  near = function(rest)
+    OptionCmd("nearMe", rest:lower(), "near " .. rest)
+    if G.Option("nearMe") then G.UI.Show("near") end
+  end,
+  replay = function(rest)
+    OptionCmd("replay", rest:lower(), "replay " .. rest)
+    if G.Option("replay") then G.UI.Show("history") end
+  end,
+  board = function() G.UI.Show("race") end,
   history = function() G.UI.Show("history") end,
   graph = function() G.UI.Show("history") end,
   reset = function() G.ResetWindow() end,

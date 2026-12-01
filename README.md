@@ -1,35 +1,44 @@
 # Meio Guild Race
 
-Levelling with your guild and falling behind? One window shows everyone's level, how far ahead they are and how fast they're going, even members without the addon.
+Levelling with friends in a guild? Watch it as a race: every guildmate is a runner on a track, so you see who's in front, who just passed you and who you can catch tonight.
 
-For WoW Forever. Does one job: your guild's levelling race in one window.
+For WoW Forever. Does one job: your guild's levelling, shown as a race. It's about other people: for your own XP per hour and level times there's [Meio Stats](https://addons.wago.io/addons/meiostats), for your level-up card [Meio Ding](https://addons.wago.io/addons/meioding).
 
-![The race board for a guild of 8: you're 4th, 0.3 levels behind Mossrun and 2.6 ahead of Pallowe; each row has level, XP bar, gap to the leader, XP per hour, time to the next ding, last ding and zone; three members without the addon show their level only](docs/race.png)
+![The race track for a guild of 8: a lane per player with a class-icon runner at their level plus XP, milestone posts at 20, 30 and 40, the top 3 on a gold, silver and bronze podium, and Mossrun's runner glowing with "Ding! 31"](docs/track.png)
 
 ## What it does
 
-`/race` opens a board of your guild, ordered by level. The top line says where you stand and by how much.
+`/race` opens the track. Each runner stands at their level plus the XP through it, so the gaps between friends are the real gaps.
 
-- Every member's level and zone from the guild roster, with or without the addon
-- Guildmates who also have Meio Guild Race share their XP bar, rested XP, XP per hour, time to the next level and played time
-- Since you last played: who levelled while you were away
-- One chat line when someone in the guild levels up, with how long the level took and where they now stand (only you see it, nothing is posted to guild chat)
-- Hover a name: XP, rested, played time, deaths and each level's time beside yours
-- Filter to online members or those near your level; members within 1 level of you are tinted green
-- A history graph: everyone's levels over the last 7 days, a step per ding
+- A lane per guildmate, with or without the addon: everyone's level comes from the guild roster
+- The track spans your guild's field with posts every 10 levels, and a chequered flag once 60 is in sight
+- The top 3 stand on a podium; a runner glows when they ding
+- One chat line when someone levels up, with where they now stand (only you see it, nothing goes to guild chat)
+- Since you last played: who moved while you were away
+- A Board tab lists everyone with XP bars and zones; hover any runner or name for XP per hour, time to the next ding, last ding and each level's time beside yours
 
-![The history graph: each member's level over the last 7 days, a step for each ding, in class colours](docs/history.png)
+![Hover a guildmate: XP, rested, XP per hour, ding in, played time, last ding, zone and their time per level beside yours](docs/tooltip.png)
 
-Casual guild? Turn place numbers off and the board shows only how far apart you are. A player's alts in the guild fold into one row. With [Meio Stats](https://addons.wago.io/addons/meiostats) loaded, XP per hour leaves out time spent away.
+Two extras, off until you turn them on in Settings:
+
+- Near me: you, the 2 ahead and the 2 behind with a bar for each gap, and "Mossrun passed you" when someone overtakes
+- Race replay: the History tab as lines climbing to 60 that cross where one player overtakes another; dotted stretches are time offline
+
+![Near me: you in 4th with gap bars to Elowen and Mossrun ahead and Pallowe and Tinkrin behind, and the latest overtakes](docs/near-me.png)
+
+Casual guild? Turn place numbers off: no podium, only how far apart you are. A player's alts in the guild share one lane. Guildmates who also have it share their XP, so their runners move between dings; the rest move a whole level at each ding.
 
 Settings: Esc > Options > AddOns > MeioGuildRace, or `/race settings`. New extras start off.
 
-- `/race` - open or close the race board
+- `/race` - open or close the race track
+- `/race board` - everyone as a table: level, XP bar, gap and zone
 - `/race history` - the level history graph
 - `/race ding on|off` - a chat line when someone in the guild levels up
 - `/race share on|off` - send your XP, XP per hour and played time to guildmates with the addon
-- `/race places on|off` - place numbers on the board
-- `/race alts on|off` - one row per player, their alts folded in
+- `/race places on|off` - place numbers and the podium
+- `/race alts on|off` - one lane per player, their alts folded in
+- `/race near on|off` - the Near me tab
+- `/race replay on|off` - History as a race replay
 - `/race reset` - put the window back in the middle of the screen
 - `/race help` - every command (`/guildrace` works too)
 

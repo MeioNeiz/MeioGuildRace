@@ -39,12 +39,21 @@ local function Register()
   Toggle("alts", "Alts as one row", "A player's characters in the guild share one row, the"
     .. " one online or furthest on; the rest show on its tooltip. Yours always, others' when"
     .. " they have " .. G.TITLE .. " (/race alts on||off).")
+  if layout and CreateSettingsListSectionHeaderInitializer then
+    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Extras",
+      "New views, off until you turn them on."))
+  end
+  Toggle("nearMe", "Near me tab", "A Near me tab: you, the 2 ahead and the 2 behind with a"
+    .. " bar for each gap, and who passed whom (/race near on||off).")
+  Toggle("replay", "Race replay", "The History tab as a race replay: each line climbs to 60"
+    .. " and crosses another where one overtakes; breaks are time offline"
+    .. " (/race replay on||off).")
   if layout and CreateSettingsButtonInitializer then
-    layout:AddInitializer(CreateSettingsButtonInitializer("Race board", "Open /race",
+    layout:AddInitializer(CreateSettingsButtonInitializer("Race track", "Open /race",
       function()
         if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end
         G.UI.Show()
-      end, "Close Settings and open the race board.", true))
+      end, "Close Settings and open the race track.", true))
     layout:AddInitializer(CreateSettingsButtonInitializer("Window position", "Reset",
       G.ResetWindow,
       "Put the window back in the middle of the screen (same as /race reset).", true))

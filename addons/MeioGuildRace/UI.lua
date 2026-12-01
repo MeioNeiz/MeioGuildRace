@@ -1,6 +1,7 @@
--- The race board: one row per guild member, leader first. Level and zone come from the
--- roster for everyone; the XP bar, XP per hour and time to level only for members whose
--- addon shares them. Tabs: Race (here) and History (Graph.lua).
+-- The window and its Board tab: one row per guild member, leader first. Level and zone come
+-- from the roster for everyone; the XP bar only for members whose addon shares it; XP per
+-- hour, ding in and last ding on the row tooltip. Tabs: Track (Track.lua, the default),
+-- Board (here), Near me (Near.lua, an extra) and History (Graph.lua).
 local _, G = ...
 local UI = {}
 G.UI = UI
@@ -9,20 +10,19 @@ local W, H = 700, 470
 local ROW_H = 22
 local ROWS = 14
 local FRESH = 20 * 60 -- a status older than this is too old for XP/h and time to level
-local TABS = { "race", "history" }
-local TITLES = { race = "Race", history = "History" }
+local TABS = { "track", "race", "near", "history" }
+local TITLES = { track = "Track", race = "Board", near = "Near me", history = "History" }
+local TAB_OPTION = { near = "nearMe" } -- extras: their tab shows only when turned on
 UI.pages = {}
+UI.H = H
 
 local COLS = {
   { key = "place", label = "#", w = 22, justify = "RIGHT" },
-  { key = "name", label = "Name", w = 104, justify = "LEFT" },
+  { key = "name", label = "Name", w = 120, justify = "LEFT" },
   { key = "level", label = "Lvl", w = 26, justify = "RIGHT" },
-  { key = "bar", label = "XP", w = 130, justify = "CENTER" },
-  { key = "gap", label = "Gap", w = 52, justify = "RIGHT" },
-  { key = "xph", label = "XP/h", w = 52, justify = "RIGHT" },
-  { key = "eta", label = "Ding in", w = 58, justify = "RIGHT" },
-  { key = "ding", label = "Last ding", w = 62, justify = "RIGHT" },
-  { key = "zone", label = "Where", w = 130, justify = "LEFT" },
+  { key = "bar", label = "XP", w = 200, justify = "CENTER" },
+  { key = "gap", label = "Gap", w = 56, justify = "RIGHT" },
+  { key = "zone", label = "Where", w = 200, justify = "LEFT" },
 }
 local GAP = 6
 
@@ -31,12 +31,13 @@ local rows, offset = {}, 0
 
 local MUTED, GOOD = "|cff999999", "|cff80ff80"
 local NEAR = 1 -- levels either side of you that count as "near"
-local FILTERS = { { "all", "All" }, { "online", "Online" }, { "near", "Near me" } }
+local FILTERS = { { "all", "All" }, { "online", "Online" }, { "near", "Close by" } }
 
 -- within NEAR levels of you: the catch-up framing (who can you group with, who to help)
 local function Near(m, me)
   return me and m ~= me and math.abs(G.Progress(m) - G.Progress(me)) <= NEAR
 end
+UI.IsNear = Near
 
 local function Fresh(m)
   local s = m.status
@@ -141,12 +142,6 @@ local function FillRow(row, m, place, leader, me, stripe)
   c.level:SetText(m.level)
   FillBar(row.bar, m)
   c.gap:SetText(GapText(m, leader))
-  local s = Fresh(m)
-  c.xph:SetText(s and s.xph and G.Count(s.xph) or MUTED .. "-|r")
-  local eta = ETA(m)
-  c.eta:SetText(eta and G.Duration(eta) or MUTED .. "-|r")
-  local t = m.dings[m.level]
-  c.ding:SetText(t and G.Ago(t):gsub(" ago", "") or MUTED .. "-|r")
   if m.online then
     c.zone:SetText(m.zone or "")
   else
@@ -276,6 +271,7 @@ local function OwnLine()
 end
 
 -- no guild: a small card with your own progress instead of an empty board
+local compact = false
 local function Compact(page, on)
   page.list:SetShown(not on)
   for _, b in pairs(page.filters) do b:SetShown(not on) end
@@ -283,7 +279,10 @@ local function Compact(page, on)
   page.footer:SetPoint("BOTTOMLEFT", 4, 2)
   if on then page.footer:SetPoint("RIGHT", -4, 0)
   else page.footer:SetPoint("RIGHT", page.filters.all, "LEFT", -8, 0) end
-  frame.tabs[2]:SetShown(not on)
+  if compact ~= on then
+    compact = on
+    UI.LayoutTabs()
+  end
   frame:SetWidth(on and 460 or W)
   if on then frame:SetHeight(150) end
 end
@@ -356,12 +355,21 @@ function UI.Tooltip(owner, m)
       s.xp / math.max(1, s.xpMax) * 100))
     if (s.rested or 0) > 0 then Line("Rested", G.Count(s.rested)) end
     if s.xph then Line("XP per hour", G.Count(s.xph)) end
+    local eta = ETA(m)
+    if eta then Line("Ding in", G.Duration(eta)) end
     if s.levelPlayed then Line("Played this level", G.Duration(s.levelPlayed)) end
     if s.played then Line("Played in all", G.Duration(s.played)) end
     if (s.deaths or 0) > 0 then Line("Deaths this level", s.deaths) end
   else
     GameTooltip:AddLine(MUTED .. "No " .. G.TITLE .. ": level and zone from the guild"
       .. " roster only.|r", 1, 1, 1, true)
+  end
+  local dinged = m.dings[m.level]
+  if dinged then Line("Last ding", G.Ago(dinged)) end
+  if not m.online then
+    Line("Where", MUTED .. "offline" .. (m.seen and (", seen " .. G.Ago(m.seen)) or "") .. "|r")
+  elseif m.zone and m.zone ~= "" then
+    Line("Where", m.zone)
   end
   -- their time on recent levels against ours
   local me = G.Member(G.MyName())
@@ -407,13 +415,50 @@ function UI.Dirty()
   end)
 end
 
+local function TabShown(key)
+  if compact then return key == "race" end
+  local opt = TAB_OPTION[key]
+  return not opt or G.Option(opt)
+end
+
+-- visible tabs side by side: an extra's tab only when it is on, none on the small card
+function UI.LayoutTabs()
+  if not frame then return end
+  local prev
+  for i, key in ipairs(TABS) do
+    local t = frame.tabs[i]
+    t:ClearAllPoints()
+    local show = TabShown(key) and not compact
+    t:SetShown(show)
+    if show then
+      if prev then t:SetPoint("LEFT", prev, "RIGHT", 3, 0)
+      else t:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 12, 2) end
+      prev = t
+    end
+  end
+end
+
 function UI.Select(key)
+  if not TabShown(key) then key = compact and "race" or "track" end
   current = key
   G.db.tab = key
-  if key ~= "race" then frame:SetHeight(H) end
+  if key == "history" then frame:SetHeight(H) end
   for _, k in ipairs(TABS) do frame.pages[k]:SetShown(k == key) end
   PanelTemplates_SetTab(frame, tIndexOf(TABS, key))
+  local def = UI.pages[key]
+  if def.Enter and frame.pages[key].built then def.Enter(frame.pages[key]) end
   Refresh()
+end
+
+function UI.Current() return current end
+
+function UI.OptionChanged(key)
+  if not frame then return end
+  if key == "nearMe" then
+    UI.LayoutTabs()
+    if current == "near" and not G.Option(key) then UI.Select("track") end
+  end
+  UI.Dirty()
 end
 
 local function Place()
@@ -466,8 +511,6 @@ local function Create()
       "PanelTabButtonTemplate")
     t:SetID(i)
     t:SetText(TITLES[key])
-    if i == 1 then t:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 12, 2)
-    else t:SetPoint("LEFT", frame.tabs[i - 1], "RIGHT", 3, 0) end
     t:SetScript("OnClick", function()
       PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
       UI.Select(key)
@@ -475,6 +518,7 @@ local function Create()
     frame.tabs[i] = t
   end
   PanelTemplates_SetNumTabs(frame, #TABS)
+  UI.LayoutTabs()
   frame:SetScript("OnShow", function(self)
     self:Raise()
     G.Roster.Ask()
@@ -493,7 +537,15 @@ function UI.Show(key)
   if not frame then Create() end
   frame:Show()
   frame:SetHeight(H)
-  UI.Select(key or current or G.db.tab or "race")
+  if not G.Guild() then
+    compact = true
+    UI.LayoutTabs()
+    key = "race"
+  elseif compact then
+    compact = false
+    UI.LayoutTabs()
+  end
+  UI.Select(key or current or G.db.tab or "track")
 end
 
 function UI.Toggle(key)

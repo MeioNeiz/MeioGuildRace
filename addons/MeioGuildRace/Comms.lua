@@ -225,6 +225,7 @@ function C.Receive(prefix, text, channel, sender)
   if not m then return end
   m.hasAddon = true
   HANDLERS[kind](m, f)
+  if kind == "S" or kind == "D" then G.CheckPasses() end
   if G.UI then G.UI.Dirty() end
 end
 

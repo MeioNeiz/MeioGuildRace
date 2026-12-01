@@ -40,6 +40,7 @@ function G.Dinged(m, level, took)
   if took then m.took[level - 1] = took end
   if (m.announced or 0) >= level then return end
   m.announced = level
+  if baseline and G.UI then G.UI.Flash(m) end
   if not (baseline and G.Option("dingLine")) then return end
   local line = G.Coloured(m) .. " reached level " .. level
   if took then line = line .. " (" .. G.Duration(took) .. " at " .. (level - 1) .. ")" end
@@ -68,7 +69,8 @@ local function Read()
       m.online = G.Usable(online) and online or false
       m.inRoster = true
       if m.online then m.seen = G.Now() end
-      m.level = level
+      -- the roster lags behind a ding their addon already announced; levels never drop
+      m.level = math.max(level, old or 0)
       if full == G.MyName() then m.mine = true end
       if old and level > old and not m.mine then
         if first then
@@ -85,6 +87,7 @@ local function Read()
   G.Self.Update()
   -- after the whole roster is in, so places count everyone
   for _, m in ipairs(dinged) do G.Dinged(m, m.level) end
+  G.CheckPasses(first)
   table.sort(G.since, function(a, b) return a.to - a.from > b.to - b.from end)
   if G.UI then G.UI.Dirty() end
 end

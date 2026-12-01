@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: MeioGuildRace
-## Notes: Your guild's levelling race: everyone's level, XP per hour, time per level and who is ahead. /race
-## Version: 1.0.0
+## Notes: Your guild's levelling as a race you can watch: runners on a track, overtakes and milestones. /race
+## Version: 1.1.0
 ## Author: MeioNeiz
 ## X-License: MIT
 ## X-Curse-Project-ID: 1841224
@@ -18,5 +18,7 @@ Self.lua
 Roster.lua
 Comms.lua
 UI.lua
+Track.lua
+Near.lua
 Graph.lua
 Settings.lua

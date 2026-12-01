@@ -157,4 +157,5 @@ G.On("PLAYER_LEVEL_UP", function(newLevel)
   deaths = 0
   if played then played = { total = played.total + G.Clock() - played.at, level = 0,
     at = G.Clock() } end
+  if G.UI then G.UI.Flash(me) end
 end)
